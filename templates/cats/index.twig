@@ -1,0 +1,147 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Кошки — {{ app_name }}{% endblock %}
+
+{% block content %}
+    <div class="page-head">
+        <div>
+            <h1>Реестр кошек</h1>
+            <p class="lead">Всего в базе: <strong>{{ meta.total }}</strong>. Фильтруйте по полу и возрасту.</p>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    <form class="filters card" method="get" action="/">
+        <label>Пол
+            <select name="sex">
+                <option value="">Любой</option>
+                <option value="male" {% if filters.sex|default('') == 'male' %}selected{% endif %}>Кот</option>
+                <option value="female" {% if filters.sex|default('') == 'female' %}selected{% endif %}>Кошка</option>
+            </select>
+        </label>
+        <label>Возраст
+            <input type="number" name="age" min="0" max="30" value="{{ filters.age|default('') }}" placeholder="любой">
+        </label>
+        <label>Возраст от
+            <input type="number" name="age_min" min="0" max="30" value="{{ filters.age_min|default('') }}" placeholder="0">
+        </label>
+        <label>Возраст до
+            <input type="number" name="age_max" min="0" max="30" value="{{ filters.age_max|default('') }}" placeholder="30">
+        </label>
+        <label>Кличка
+            <input type="search" name="q" maxlength="100" value="{{ filters.q|default('') }}" placeholder="Найти по имени">
+        </label>
+        <div class="filter-actions actions">
+            <button class="btn" type="submit">Показать</button>
+            <a class="btn ghost" href="/">Сбросить</a>
+        </div>
+    </form>
+
+    <section class="card">
+        {% if cats is empty %}
+            {% if meta.total > 0 %}
+                <div class="empty">
+                    <div class="big">🐾</div>
+                    <h2>На этой странице никого нет</h2>
+                    <p>Всего кошек: {{ meta.total }}. Откройте <a href="/?{{ paginationQuery|merge({'page': meta.total_pages})|url_encode }}">последнюю страницу</a> или измените фильтры.</p>
+                    <a class="btn" href="/">Сбросить фильтры</a>
+                </div>
+            {% else %}
+                <div class="empty">
+                    <div class="big">🐾</div>
+                    <h2>Пока никого нет</h2>
+                    <p>Добавьте первую кошку или измените фильтры.</p>
+                    <a class="btn" href="/cats/create">Добавить кошку</a>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Кошка</th>
+                        <th>Пол</th>
+                        <th>Возраст</th>
+                        <th>Мать</th>
+                        <th>Отцы</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for cat in cats %}
+                        <tr>
+                            <td>
+                                <a class="cat-name" href="/cats/{{ cat.id }}/edit">{{ cat.name }}</a>
+                                <div class="id">#{{ cat.id }}</div>
+                            </td>
+                            <td>
+                                {% if cat.sex == 'male' %}
+                                    <span class="badge male">кот</span>
+                                {% else %}
+                                    <span class="badge female">кошка</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ cat.age }} {% if cat.age == 1 %}год{% elseif cat.age >= 2 and cat.age <= 4 %}года{% else %}лет{% endif %}</td>
+                            <td class="parents">
+                                {% if cat.mother %}
+                                    {{ cat.mother.name }}
+                                {% else %}
+                                    <span class="muted">не указана</span>
+                                {% endif %}
+                            </td>
+                            <td class="parents">
+                                {% if cat.fathers is not empty %}
+                                    {% for father in cat.fathers %}
+                                        {{ father.name }}{% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="muted">не указан</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn ghost small" href="/cats/{{ cat.id }}/edit">Изменить</a>
+                                    <form method="post" action="/cats/{{ cat.id }}/delete"
+                                          onsubmit="return confirm('Удалить кошку «{{ cat.name|e('js') }}»? Связи с потомством будут удалены.');">
+                                        <button class="btn danger small" type="submit">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% endif %}
+
+        {% if meta.total_pages > 1 %}
+            <nav class="pagination" aria-label="Пагинация">
+                    {% if meta.page > 1 %}
+                        <a href="/?{{ paginationQuery|merge({'page': meta.page - 1})|url_encode }}" aria-label="Предыдущая страница">←</a>
+                    {% else %}
+                        <span class="disabled">←</span>
+                    {% endif %}
+
+                    {% for page in 1..meta.total_pages %}
+                        {% if page == meta.page %}
+                            <span class="current">{{ page }}</span>
+                        {% elseif page == 1 or page == meta.total_pages or (page >= meta.page - 2 and page <= meta.page + 2) %}
+                            <a href="/?{{ paginationQuery|merge({'page': page})|url_encode }}">{{ page }}</a>
+                        {% elseif page == 2 and meta.page > 4 or page == meta.total_pages - 1 and meta.page < meta.total_pages - 3 %}
+                            <span>…</span>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if meta.page < meta.total_pages %}
+                        <a href="/?{{ paginationQuery|merge({'page': meta.page + 1})|url_encode }}" aria-label="Следующая страница">→</a>
+                    {% else %}
+                        <span class="disabled">→</span>
+                    {% endif %}
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,9 @@
+.git
+.gitignore
+.opencode
+.env
+vendor
+tests/.phpunit.cache
+var
+*.log
+README.md

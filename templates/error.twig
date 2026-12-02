@@ -1,0 +1,36 @@
+{% extends 'layout.twig' %}
+
+{% block title %}Ошибка {{ status }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+    <section class="card form-card" style="text-align:center">
+        <div style="font-size:3rem;line-height:1">🐾</div>
+        <h1 style="margin-top:10px">Ошибка {{ status }}</h1>
+        <p class="lead">{{ error.message }}</p>
+
+        {% if error.details is defined %}
+            <div class="alert error" style="text-align:left;margin-top:22px">
+                <ul style="margin:0">
+                    {% for fieldErrors in error.details %}
+                        {% for message in fieldErrors %}
+                            <li>{{ message }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {% if error.debug is defined %}
+            <div class="alert error" style="text-align:left;margin-top:22px">
+                <strong>Debug:</strong>
+                <div><code>{{ error.debug.class }}</code></div>
+                <div>{{ error.debug.message }}</div>
+                <div class="muted">{{ error.debug.file }}:{{ error.debug.line }}</div>
+            </div>
+        {% endif %}
+
+        <div style="margin-top:24px">
+            <a class="btn" href="/">На главную</a>
+        </div>
+    </section>
+{% endblock %}

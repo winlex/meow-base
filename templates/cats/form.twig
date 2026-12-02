@@ -1,0 +1,89 @@
+{% extends 'layout.twig' %}
+
+{% block title %}{% if isEdit %}Редактирование{% else %}Новая кошка{% endif %} — {{ app_name }}{% endblock %}
+
+{% block content %}
+    <div class="page-head">
+        <div>
+            <h1>{% if isEdit %}Редактировать кошку{% else %}Добавить кошку{% endif %}</h1>
+            <p class="lead">
+                {% if isEdit %}
+                    Измените карточку, родителей или потомство.
+                {% else %}
+                    Заполните карточку. Родителей можно указать сразу.
+                {% endif %}
+            </p>
+        </div>
+        <a class="btn ghost" href="/">← К списку</a>
+    </div>
+
+    {% if errors is not empty %}
+        <div class="alert error">
+            <strong>Проверьте данные:</strong>
+            <ul>
+                {% for fieldErrors in errors %}
+                    {% for message in fieldErrors %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form class="card form-card" method="post" action="{{ action }}">
+        <div class="form-grid">
+            <label>Кличка
+                <input type="text" name="name" maxlength="100" required value="{{ form.name }}"
+                       placeholder="Например, Мурка">
+                {% if errors.name is defined %}<span class="field-error">{{ errors.name|join(' ') }}</span>{% endif %}
+            </label>
+
+            <label>Возраст, лет
+                <input type="number" name="age" min="0" max="30" required value="{{ form.age }}">
+                {% if errors.age is defined %}<span class="field-error">{{ errors.age|join(' ') }}</span>{% endif %}
+            </label>
+
+            <label>Пол
+                <select name="sex">
+                    <option value="male" {% if form.sex == 'male' %}selected{% endif %}>Кот</option>
+                    <option value="female" {% if form.sex == 'female' %}selected{% endif %}>Кошка</option>
+                </select>
+                {% if errors.sex is defined %}<span class="field-error">{{ errors.sex|join(' ') }}</span>{% endif %}
+            </label>
+
+            <label>Мать
+                <select name="mother_id">
+                    <option value="">Не указана</option>
+                    {% for mother in mothers %}
+                        <option value="{{ mother.id }}" {% if form.mother_id == mother.id %}selected{% endif %}>
+                            #{{ mother.id }} · {{ mother.name }} ({{ mother.age }} лет)
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if errors.mother_id is defined %}<span class="field-error">{{ errors.mother_id|join(' ') }}</span>{% endif %}
+                <span class="hint">В списке только кошки. Сервер проверит, что мать старше котёнка.</span>
+            </label>
+
+            <div class="field field-wide">
+                <span class="field-label">Отцы</span>
+                <div class="checkbox-grid">
+                    {% for father in fathers %}
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="father_ids[]" value="{{ father.id }}" {% if father.id in form.father_ids %}checked{% endif %}>
+                            <span>#{{ father.id }} · {{ father.name }} ({{ father.age }} лет)</span>
+                        </label>
+                    {% else %}
+                        <span class="hint">Пока нет котов, которых можно указать отцом.</span>
+                    {% endfor %}
+                </div>
+                {% if errors.father_ids is defined %}<span class="field-error">{{ errors.father_ids|join(' ') }}</span>{% endif %}
+                <span class="hint">Можно выбрать несколько отцов. Сервер проверит, что каждый отец старше котёнка.</span>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn" type="submit">{% if isEdit %}Сохранить{% else %}Добавить{% endif %}</button>
+            <a class="btn ghost" href="/">Отмена</a>
+        </div>
+    </form>
+{% endblock %}

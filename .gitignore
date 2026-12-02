@@ -1,0 +1,6 @@
+/.opencode
+/.env
+/vendor/
+/.phpunit.cache/
+/var/
+*.log
